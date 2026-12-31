@@ -1,0 +1,3277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>snoozecat — cozy study timer</title>
+  <!-- Google Fonts: Lora (editorial serif) & Quicksand (rounded sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. THEMES (7 THEMES x LIGHT & DARK MODE CSS VARIABLES)
+       ========================================================================== */
+    :root,
+    [data-theme="strawberry"] {
+      --bg: #fdf5ee;
+      --dot: #ebd9cd;
+      --card: rgba(255, 250, 245, 0.88);
+      --card-border: #ead6cb;
+      --surface: rgba(252, 238, 241, 0.82);
+      --text: #4a3735;
+      --text-muted: #8a726d;
+      --accent: #f2a2b2;
+      --accent-hover: #e78d9f;
+      --accent-text: #ffffff;
+      --btn-outline: #e4cfc3;
+      --player-bg: rgba(255, 250, 245, 0.78);
+      --overlay-scrim: rgba(34, 24, 24, 0.36);
+      --shadow-soft: 0 18px 48px rgba(74, 55, 53, 0.12);
+      --shadow-sm: 0 8px 22px rgba(74, 55, 53, 0.08);
+      --danger: #d46c78;
+    }
+    [data-theme="strawberry"].dark-mode {
+      --bg: #1e181a;
+      --dot: #33272b;
+      --card: rgba(35, 28, 31, 0.86);
+      --card-border: #48383e;
+      --surface: rgba(50, 38, 43, 0.82);
+      --text: #f3e8e5;
+      --text-muted: #b79f9b;
+      --accent: #d98296;
+      --accent-hover: #c96e83;
+      --accent-text: #1e181a;
+      --btn-outline: #4c3b41;
+      --player-bg: rgba(36, 29, 32, 0.78);
+      --overlay-scrim: rgba(12, 9, 10, 0.56);
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.45);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.32);
+      --danger: #e2828d;
+    }
+
+    [data-theme="mocha"] {
+      --bg: #f4ece2;
+      --dot: #dfd0be;
+      --card: rgba(250, 245, 238, 0.89);
+      --card-border: #dac8b4;
+      --surface: rgba(237, 226, 212, 0.82);
+      --text: #3d2d24;
+      --text-muted: #7c6457;
+      --accent: #b48a68;
+      --accent-hover: #9f7554;
+      --accent-text: #ffffff;
+      --btn-outline: #d5c1ac;
+      --player-bg: rgba(250, 245, 238, 0.8);
+      --overlay-scrim: rgba(30, 22, 16, 0.38);
+    }
+    [data-theme="mocha"].dark-mode {
+      --bg: #181310;
+      --dot: #2c231d;
+      --card: rgba(30, 24, 20, 0.86);
+      --card-border: #43352c;
+      --surface: rgba(45, 35, 29, 0.82);
+      --text: #efe5da;
+      --text-muted: #b39d8b;
+      --accent: #cfa786;
+      --accent-hover: #bd9472;
+      --accent-text: #1b1410;
+      --btn-outline: #4a3a30;
+      --player-bg: rgba(32, 25, 21, 0.78);
+      --overlay-scrim: rgba(10, 7, 5, 0.58);
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.48);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.34);
+    }
+
+    [data-theme="matcha"] {
+      --bg: #f2f7f1;
+      --dot: #d4e3d0;
+      --card: rgba(249, 253, 248, 0.89);
+      --card-border: #cfe0ca;
+      --surface: rgba(231, 241, 228, 0.82);
+      --text: #314030;
+      --text-muted: #697d68;
+      --accent: #86a87f;
+      --accent-hover: #71946a;
+      --accent-text: #ffffff;
+      --btn-outline: #c7d9c2;
+      --player-bg: rgba(249, 253, 248, 0.8);
+      --overlay-scrim: rgba(20, 30, 20, 0.35);
+    }
+    [data-theme="matcha"].dark-mode {
+      --bg: #151c16;
+      --dot: #253126;
+      --card: rgba(26, 35, 27, 0.86);
+      --card-border: #3a4c3c;
+      --surface: rgba(37, 49, 39, 0.82);
+      --text: #e6efe5;
+      --text-muted: #9db39c;
+      --accent: #86ae82;
+      --accent-hover: #729a6e;
+      --accent-text: #151c16;
+      --btn-outline: #405442;
+      --player-bg: rgba(27, 36, 28, 0.78);
+      --overlay-scrim: rgba(8, 12, 9, 0.58);
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.46);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    [data-theme="lavender"] {
+      --bg: #f5f1fb;
+      --dot: #e0d4f0;
+      --card: rgba(252, 249, 255, 0.89);
+      --card-border: #ddd0ef;
+      --surface: rgba(238, 231, 248, 0.82);
+      --text: #3b314f;
+      --text-muted: #786a91;
+      --accent: #a68ed4;
+      --accent-hover: #9277c5;
+      --accent-text: #ffffff;
+      --btn-outline: #d7c9eb;
+      --player-bg: rgba(252, 249, 255, 0.8);
+      --overlay-scrim: rgba(26, 20, 38, 0.36);
+    }
+    [data-theme="lavender"].dark-mode {
+      --bg: #191524;
+      --dot: #2c243d;
+      --card: rgba(31, 26, 44, 0.86);
+      --card-border: #463a61;
+      --surface: rgba(45, 37, 64, 0.82);
+      --text: #ece6f7;
+      --text-muted: #a99dc2;
+      --accent: #ab95d8;
+      --accent-hover: #987fc9;
+      --accent-text: #191524;
+      --btn-outline: #4d4069;
+      --player-bg: rgba(32, 27, 46, 0.78);
+      --overlay-scrim: rgba(10, 7, 16, 0.58);
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.46);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    [data-theme="sunset"] {
+      --bg: #fdf1e8;
+      --dot: #f0d3be;
+      --card: rgba(255, 249, 244, 0.89);
+      --card-border: #edd0bc;
+      --surface: rgba(252, 233, 219, 0.82);
+      --text: #4c3124;
+      --text-muted: #8c6552;
+      --accent: #e8926a;
+      --accent-hover: #d87c52;
+      --accent-text: #ffffff;
+      --btn-outline: #e8cab6;
+      --player-bg: rgba(255, 249, 244, 0.8);
+      --overlay-scrim: rgba(38, 22, 16, 0.36);
+    }
+    [data-theme="sunset"].dark-mode {
+      --bg: #1f1613;
+      --dot: #362620;
+      --card: rgba(38, 28, 24, 0.86);
+      --card-border: #523d34;
+      --surface: rgba(54, 40, 34, 0.82);
+      --text: #f7e9e1;
+      --text-muted: #be9f90;
+      --accent: #e28d69;
+      --accent-hover: #d27a55;
+      --accent-text: #1f1613;
+      --btn-outline: #584138;
+      --player-bg: rgba(40, 30, 26, 0.78);
+      --overlay-scrim: rgba(12, 8, 6, 0.58);
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.46);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    [data-theme="ocean"] {
+      --bg: #eef5f9;
+      --dot: #cbdfec;
+      --card: rgba(247, 251, 254, 0.89);
+      --card-border: #c9ddeb;
+      --surface: rgba(226, 238, 247, 0.82);
+      --text: #2a3d4f;
+      --text-muted: #5f7990;
+      --accent: #74a3c4;
+      --accent-hover: #5c8eb2;
+      --accent-text: #ffffff;
+      --btn-outline: #c2d7e6;
+      --player-bg: rgba(247, 251, 254, 0.8);
+      --overlay-scrim: rgba(16, 26, 36, 0.36);
+    }
+    [data-theme="ocean"].dark-mode {
+      --bg: #121b23;
+      --dot: #202f3d;
+      --card: rgba(23, 33, 43, 0.86);
+      --card-border: #33485b;
+      --surface: rgba(32, 46, 60, 0.82);
+      --text: #e2edf5;
+      --text-muted: #92abc0;
+      --accent: #7aa9cb;
+      --accent-hover: #6494b8;
+      --accent-text: #121b23;
+      --btn-outline: #384f63;
+      --player-bg: rgba(24, 35, 45, 0.78);
+      --overlay-scrim: rgba(6, 10, 14, 0.58);
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.46);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    [data-theme="rose"] {
+      --bg: #fcf0f4;
+      --dot: #edcfdb;
+      --card: rgba(255, 248, 251, 0.89);
+      --card-border: #ecccd9;
+      --surface: rgba(250, 227, 236, 0.82);
+      --text: #4a2a36;
+      --text-muted: #8a6170;
+      --accent: #d77998;
+      --accent-hover: #c66283;
+      --accent-text: #ffffff;
+      --btn-outline: #e6c6d3;
+      --player-bg: rgba(255, 248, 251, 0.8);
+      --overlay-scrim: rgba(38, 18, 26, 0.36);
+    }
+    [data-theme="rose"].dark-mode {
+      --bg: #1f1419;
+      --dot: #36222b;
+      --card: rgba(39, 25, 31, 0.86);
+      --card-border: #553945;
+      --surface: rgba(54, 35, 43, 0.82);
+      --text: #f5e5eb;
+      --text-muted: #ba98a5;
+      --accent: #d97e9b;
+      --accent-hover: #c86987;
+      --accent-text: #1f1419;
+      --btn-outline: #5b3d4a;
+      --player-bg: rgba(40, 26, 32, 0.78);
+      --overlay-scrim: rgba(12, 6, 9, 0.58);
+      --shadow-soft: 0 18px 48px rgba(0, 0, 0, 0.46);
+      --shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    /* ==========================================================================
+       2. RESET, BODY POLKA-DOT FALLBACK & FULL-VIEWPORT BACKGROUND LAYER
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 2.2px, transparent 2.2px);
+      background-size: 28px 28px;
+      color: var(--text);
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 32px 28px 104px;
+      transition: background-color 0.4s ease, color 0.3s ease;
+      position: relative;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Lora', serif;
+    }
+
+    button, input, select {
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url('assets/background.png');
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+      opacity: var(--bg-opacity, 0.92);
+      transition: filter 0.4s ease, opacity 0.3s ease;
+    }
+    body.dark-mode #bg-layer {
+      filter: brightness(0.62) saturate(0.85);
+    }
+
+    #bg-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: transparent;
+      transition: background 0.4s ease;
+    }
+    body.dark-mode #bg-scrim {
+      background: rgba(16, 12, 10, 0.28);
+    }
+
+    /* ==========================================================================
+       3. PERSISTENT CHROME: TREATS PILL, SIDEBAR & DRAGGABLE MUSIC PLAYER
+       ========================================================================== */
+    .treat-pill {
+      position: fixed;
+      top: 22px;
+      left: 22px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--player-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 999px;
+      padding: 9px 17px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.3s ease;
+    }
+    .treat-pill:hover {
+      transform: translateY(-2px);
+    }
+    .treat-pill svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+    }
+    @keyframes treatPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .treat-pill.pulse {
+      animation: treatPulse 0.45s ease;
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      background: var(--player-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      border-radius: 999px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+    .nav-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: 60px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-sm);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-6px);
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover::after {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .music-player {
+      position: fixed;
+      top: 22px;
+      right: 24px;
+      z-index: 40;
+      width: 274px;
+      background: var(--player-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      border-radius: 22px;
+      overflow: hidden;
+      transition: width 0.24s ease;
+    }
+    .music-player.collapsed {
+      width: 196px;
+    }
+    .player-drag-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 13px 6px;
+      cursor: grab;
+      border-bottom: 1px dashed var(--card-border);
+      user-select: none;
+      touch-action: none;
+    }
+    .player-drag-bar:active {
+      cursor: grabbing;
+    }
+    .drag-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .drag-dots {
+      display: flex;
+      gap: 3px;
+    }
+    .drag-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--card-border);
+    }
+    .collapse-btn {
+      width: 22px;
+      height: 22px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .collapse-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .collapse-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .player-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px 14px;
+    }
+    .music-player.collapsed .player-body {
+      padding: 9px 12px;
+    }
+    .vinyl {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: repeating-radial-gradient(circle at center, #241f1f 0px, #241f1f 2px, #352e2e 3px, #241f1f 4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+    .music-player.collapsed .vinyl {
+      width: 34px;
+      height: 34px;
+    }
+    .vinyl.spinning {
+      animation: vinylSpin 5s linear infinite;
+    }
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-cover {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+    }
+    .music-player.collapsed .vinyl-cover {
+      width: 16px;
+      height: 16px;
+    }
+    .vinyl-spindle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--card);
+    }
+
+    .player-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .player-title {
+      font-family: 'Lora', serif;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .music-player.collapsed .player-sub,
+    .music-player.collapsed .player-progress-wrap {
+      display: none;
+    }
+    .player-progress-wrap {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--card-border);
+      overflow: hidden;
+      cursor: pointer;
+      margin: 2px 0;
+    }
+    .player-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .p-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--btn-outline);
+      background: var(--card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .p-btn:hover {
+      background: var(--surface);
+      transform: scale(1.06);
+    }
+    .p-btn.primary {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+    .p-btn.primary:hover {
+      background: var(--accent-hover);
+    }
+    .p-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    /* ==========================================================================
+       4. MAIN SCRAPBOOK CARD
+       ========================================================================== */
+    .stage {
+      width: 100%;
+      max-width: 1060px;
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scrapbook-card {
+      width: 100%;
+      min-height: min(630px, 84vh);
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 28px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--card-border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.35s ease, border-color 0.35s ease;
+    }
+
+    .scrapbook-inner {
+      flex: 1;
+      width: 100%;
+      border-radius: 20px;
+      border: 1px dashed var(--card-border);
+      padding: 46px 48px 38px 48px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      flex: 1;
+      animation: fadeUp 0.25s ease;
+    }
+    .view.active {
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .view-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .view-subtitle {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .scroll-area {
+      flex: 1;
+      max-height: calc(84vh - 210px);
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+    .scroll-area::-webkit-scrollbar,
+    .task-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .scroll-area::-webkit-scrollbar-track,
+    .task-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scroll-area::-webkit-scrollbar-thumb,
+    .task-list::-webkit-scrollbar-thumb {
+      background: var(--card-border);
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       5. HOME VIEW 
+       ========================================================================== */
+    #view-home.active {
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .home-left {
+      flex: 1.15;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(38px, 4.4vw, 50px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin-top: 4px;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 15.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+
+    .mode-wrap {
+      margin-bottom: 16px;
+    }
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      gap: 2px;
+    }
+    .mode-toggle.locked {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    .mode-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 7px;
+      line-height: 1.4;
+      max-width: 440px;
+    }
+
+    .timer-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .subject-input {
+      background: var(--surface);
+      border: 1px dashed var(--btn-outline);
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: var(--text);
+      outline: none;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      text-align: center;
+      width: 160px;
+      margin-bottom: 8px;
+      transition: border-color 0.2s;
+    }
+    .subject-input:focus {
+      border-color: var(--accent);
+    }
+    .timer-display {
+      font-size: clamp(56px, 6.2vw, 76px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-soft {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+    .btn-soft:hover { filter: brightness(0.97); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px solid var(--btn-outline);
+    }
+    .btn-outline:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 12.5px;
+    }
+
+    /* Quick Tasks Card */
+    .tasks-box {
+      background: var(--surface);
+      border: 1px dashed var(--card-border);
+      border-radius: 20px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 142px;
+    }
+    .tasks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .tasks-title {
+      font-family: 'Lora', serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .tasks-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .task-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .task-input {
+      flex: 1;
+      border: 1px solid var(--btn-outline);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      outline: none;
+    }
+    .task-input:focus { border-color: var(--accent); }
+    .task-list {
+      list-style: none;
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .task-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .task-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-text);
+      transition: all 0.16s ease;
+    }
+    .task-item.done .task-check {
+      background: var(--accent);
+    }
+    .task-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .task-del {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+    }
+    .task-del:hover {
+      color: var(--accent);
+      background: var(--surface);
+    }
+    .float-plus {
+      position: absolute;
+      right: 36px;
+      top: -6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      pointer-events: none;
+      animation: floatUp 0.9s ease forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-18px); }
+    }
+
+    /* Right Column: Cat Anchored Bottom-Right Inside Card */
+    .home-right {
+      flex: 0.85;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      align-self: flex-end;
+      padding-top: 64px; 
+    }
+    .cat-status-pill {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .cat-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      position: relative; 
+      transition: transform 0.2s ease;
+    }
+    .cat-stage:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .cat-stage:active {
+      transform: scale(0.97);
+    }
+    @keyframes catBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.05) translateY(-6px); }
+      100% { transform: scale(1); }
+    }
+    .cat-stage.bounce {
+      animation: catBounce 0.35s ease;
+    }
+    
+    .speech-bubble {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--accent);
+      border-radius: 16px 16px 16px 4px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .speech-bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+
+    .cat-sprite {
+      width: clamp(220px, 26vw, 310px);
+      max-height: 320px;
+      height: auto;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.14));
+    }
+
+    /* ==========================================================================
+       6. STATISTICS / JOURNAL VIEW
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .stat-panel {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-family: 'Lora', serif;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .chart-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      height: 136px;
+      padding: 14px 6px 4px;
+      border-bottom: 1.5px solid var(--card-border);
+    }
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+    .bar-min {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .bar-fill {
+      width: 100%;
+      max-width: 34px;
+      min-height: 4px;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--accent);
+      opacity: 0.78;
+      transition: height 0.35s ease;
+    }
+    .bar-col.today .bar-fill {
+      opacity: 1;
+    }
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 6px 0;
+    }
+    .bar-day {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .bar-day.today {
+      color: var(--text);
+    }
+
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .subject-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .subject-item .mins {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .session-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    .mode-chip {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+    .mode-chip.strict {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       7. CATEGORIZED TREATS SHOP VIEW
+       ========================================================================== */
+    .shop-balance-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .shop-section {
+      margin-bottom: 22px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--card-border);
+    }
+    .section-head svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+    }
+    .section-head h3 {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+      gap: 12px;
+    }
+    .shop-card {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title {
+      font-family: 'Lora', serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .card-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .dual-swatch {
+      display: flex;
+      gap: 6px;
+      height: 38px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+    .swatch-half {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .swatch-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    .track-thumb,
+    .alarm-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      flex-shrink: 0;
+    }
+    .track-thumb {
+      object-fit: cover;
+    }
+    .alarm-icon-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+    .alarm-icon-box svg {
+      width: 20px;
+      height: 20px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .card-actions .btn {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .btn.equipped {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--accent);
+    }
+
+    /* ==========================================================================
+       8. SETTINGS VIEW
+       ========================================================================== */
+    .settings-group {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+    }
+    .settings-group-title {
+      font-family: 'Lora', serif;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--card-border);
+    }
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .setting-label {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .setting-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .setting-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .num-input, .select-input {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--btn-outline);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-weight: 700;
+      font-size: 13px;
+      outline: none;
+    }
+    .num-input {
+      width: 68px;
+      text-align: center;
+    }
+    .range-input {
+      width: 118px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--btn-outline);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+    .switch-slider::before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: 0.25s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    .switch input:checked + .switch-slider {
+      background: var(--accent);
+    }
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(22px);
+    }
+
+    /* ==========================================================================
+       9. MODALS & TOASTS
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--overlay-scrim);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1.5px dashed var(--accent);
+      border-radius: 26px;
+      padding: 30px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+      animation: fadeUp 0.22s ease;
+    }
+    .modal-title {
+      font-family: 'Lora', serif;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .modal-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 250;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+      animation: fadeUp 0.22s ease;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 920px) {
+      body {
+        padding: 82px 16px 96px 16px;
+        align-items: flex-start;
+      }
+      .scrapbook-card {
+        min-height: auto;
+      }
+      .scrapbook-inner {
+        padding: 30px 24px 26px 24px;
+      }
+      .sidebar {
+        left: 50%;
+        top: auto;
+        bottom: 14px;
+        transform: translateX(-50%);
+        flex-direction: row;
+        padding: 8px 14px;
+        gap: 12px;
+      }
+      .nav-btn::after { display: none; }
+      #view-home.active {
+        flex-direction: column;
+        gap: 18px;
+      }
+      .home-right {
+        align-self: center;
+        padding-top: 8px;
+      }
+      .cat-sprite {
+        width: 210px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .music-player {
+        width: 226px;
+        top: 14px;
+        right: 14px;
+      }
+      .scroll-area {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="strawberry">
+
+  <!-- Full-Viewport Background Image Layer -->
+  <div id="bg-layer" aria-hidden="true"></div>
+  <div id="bg-scrim" aria-hidden="true"></div>
+
+  <!-- Top-Left Floating Treats Pill -->
+  <button class="treat-pill" id="treat-pill" type="button" aria-label="Open Treats Shop">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 12s3-5 8-5c4 0 6.5 2.5 8 5-1.5 2.5-4 5-8 5-5 0-8-5-8-5z"></path>
+      <path d="M18 12l4-4v8l-4-4z"></path>
+      <circle cx="7.5" cy="11" r="1" fill="currentColor"></circle>
+    </svg>
+    <span><span id="treat-count">0</span> Treats</span>
+  </button>
+
+  <!-- Floating Vertical Pill Sidebar -->
+  <nav class="sidebar" aria-label="Primary Navigation">
+    <button class="nav-btn active" type="button" data-view="view-home" data-tooltip="Home" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5"></path>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"></path>
+      </svg>
+    </button>
+    <button class="nav-btn" type="button" data-view="view-stats" data-tooltip="Statistics" aria-label="Statistics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+        <line x1="12" y1="20" x2="12" y2="6"></line>
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+      </svg>
+    </button>
+    <button class="nav-btn" type="button" data-view="view-shop" data-tooltip="Shop" aria-label="Shop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+    </button>
+    <button class="nav-btn" type="button" data-view="view-settings" data-tooltip="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Floating Draggable Glassmorphism Music Player -->
+  <aside class="music-player" id="music-player" aria-label="Music Player">
+    <div class="player-drag-bar" id="player-drag-handle">
+      <div class="drag-label">
+        <span class="drag-dots"><span></span><span></span><span></span></span>
+        <span>♬ PLAYER</span>
+      </div>
+      <button class="collapse-btn" id="collapse-player-btn" type="button" aria-label="Minimize or expand player">
+        <svg id="collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="player-body">
+      <div class="vinyl" id="vinyl-disc">
+        <img class="vinyl-cover" id="vinyl-cover" src="assets/track1.png" alt="Album cover">
+        <span class="vinyl-spindle"></span>
+      </div>
+      <div class="player-meta">
+        <div class="player-title" id="player-title">Rainy Day</div>
+        <div class="player-sub">♬ ambient study mix</div>
+        <div class="player-progress-wrap" id="player-progress-wrap" title="Seek">
+          <div class="player-progress-fill" id="player-progress-fill"></div>
+        </div>
+        <div class="player-controls">
+          <button class="p-btn" id="prev-track-btn" type="button" aria-label="Previous track">
+            <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"></polygon><rect x="5" y="4" width="2.5" height="16"></rect></svg>
+          </button>
+          <button class="p-btn primary" id="play-pause-btn" type="button" aria-label="Play or pause">
+            <svg id="play-svg" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <svg id="pause-svg" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+          </button>
+          <button class="p-btn" id="next-track-btn" type="button" aria-label="Next track">
+            <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><rect x="16.5" y="4" width="2.5" height="16"></rect></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Scrapbook Card Stage -->
+  <main class="stage">
+    <div class="scrapbook-card">
+      <div class="scrapbook-inner">
+
+        <!-- VIEW 1: HOME -->
+        <section id="view-home" class="view active">
+          <div class="home-left">
+            <div>
+              <h1 class="brand-title">snoozecat</h1>
+              <p class="brand-sub" id="home-subtitle">press start session to begin</p>
+
+              <div class="mode-wrap">
+                <div class="mode-toggle" id="mode-toggle">
+                  <button type="button" class="mode-btn active" data-mode="strict">Strict Mode</button>
+                  <button type="button" class="mode-btn" data-mode="open">Open Mode</button>
+                </div>
+                <p class="mode-desc" id="mode-desc">Strict Mode: stay on this tab while focusing—switching tabs resets the session.</p>
+              </div>
+
+              <div class="timer-badge" id="timer-badge">FOCUS SESSION</div>
+              <input type="text" id="subject-input" class="subject-input" placeholder="Subject (e.g. Math)" maxlength="30">
+              <div class="timer-display" id="timer-display">25:00</div>
+
+              <div class="timer-controls">
+                <button class="btn btn-primary" id="start-pause-btn" type="button" title="Shortcut: Space">Start Session</button>
+                <button class="btn btn-soft" id="break-mode-btn" type="button">Break Time</button>
+                <button class="btn btn-outline" id="reset-btn" type="button" title="Shortcut: R">Reset</button>
+              </div>
+            </div>
+
+            <div class="tasks-box">
+              <div class="tasks-header">
+                <span class="tasks-title">quick tasks</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="tasks-hint">+1 treat/task</span>
+                  <button type="button" id="clear-tasks-btn" class="btn btn-soft btn-sm" style="padding:4px 8px; font-size:11px;" title="Clear Completed">Sweep</button>
+                </div>
+              </div>
+              <form class="task-form" id="task-form">
+                <input type="text" class="task-input" id="task-input" placeholder="Add a study task..." maxlength="80">
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <ul class="task-list" id="task-list"></ul>
+            </div>
+          </div>
+
+          <div class="home-right">
+            <div class="cat-status-pill" id="cat-status-pill">ready to focus</div>
+            <div class="cat-stage" id="cat-click-target" role="button" tabindex="0" aria-label="Pet the cat">
+              <div class="speech-bubble" id="cat-speech-bubble">purr...</div>
+              <img class="cat-sprite" id="cat-sprite" src="assets/cat1.png" alt="SnoozeCat companion">
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: STATISTICS / JOURNAL -->
+        <section id="view-stats" class="view">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">statistics</h2>
+              <p class="view-subtitle">your quiet progress over time.</p>
+            </div>
+          </div>
+          <div class="scroll-area">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Total Focus</div>
+                <div class="kpi-value" id="kpi-total-time">0h 0m</div>
+                <div class="kpi-sub">all-time logged</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Sessions</div>
+                <div class="kpi-value" id="kpi-sessions">0</div>
+                <div class="kpi-sub" id="kpi-sessions-split">0 strict / 0 open</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Daily Streak</div>
+                <div class="kpi-value" id="kpi-streak">0</div>
+                <div class="kpi-sub">consecutive days</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Treats Earned</div>
+                <div class="kpi-value" id="kpi-treats-earned">0</div>
+                <div class="kpi-sub">lifetime total</div>
+              </div>
+            </div>
+
+            <div class="stat-panel">
+              <div class="panel-title">subject breakdown</div>
+              <div class="subject-list" id="subject-breakdown-list"></div>
+            </div>
+
+            <div class="stat-panel">
+              <div class="panel-title">last 7 days</div>
+              <div class="chart-wrap" id="weekly-chart"></div>
+              <div class="bar-labels" id="weekly-labels"></div>
+            </div>
+
+            <div class="stat-panel">
+              <div class="panel-title">recent completed sessions</div>
+              <div class="session-list" id="recent-sessions-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: TREATS SHOP -->
+        <section id="view-shop" class="view">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">treats shop</h2>
+              <p class="view-subtitle">every unlock costs 1 treat. preview audio before you buy.</p>
+            </div>
+            <div class="shop-balance-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-5 8-5c4 0 6.5 2.5 8 5-1.5 2.5-4 5-8 5-5 0-8-5-8-5z"></path>
+                <path d="M18 12l4-4v8l-4-4z"></path>
+              </svg>
+              <span><span id="shop-treat-balance">0</span> Treats</span>
+            </div>
+          </div>
+          <div class="scroll-area">
+            <div class="shop-section">
+              <div class="section-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="13.5" cy="6.5" r="1.5"></circle>
+                  <circle cx="17.5" cy="10.5" r="1.5"></circle>
+                  <circle cx="8.5" cy="7.5" r="1.5"></circle>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.43-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.12a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"></path>
+                </svg>
+                <h3>Color Themes</h3>
+              </div>
+              <div class="shop-grid" id="shop-themes-grid"></div>
+            </div>
+
+            <div class="shop-section">
+              <div class="section-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                <h3>Music Tracks</h3>
+              </div>
+              <div class="shop-grid" id="shop-music-grid"></div>
+            </div>
+
+            <div class="shop-section">
+              <div class="section-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <h3>Alarm Sounds</h3>
+              </div>
+              <div class="shop-grid" id="shop-alarms-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SETTINGS -->
+        <section id="view-settings" class="view">
+          <div class="view-header">
+            <div>
+              <h2 class="view-title">settings</h2>
+              <p class="view-subtitle">customize your cozy study corner.</p>
+            </div>
+          </div>
+          <div class="scroll-area">
+            <div class="settings-group">
+              <div class="settings-group-title">Appearance</div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Dark Mode</div>
+                  <div class="setting-desc">Switch between daytime pastels and cozy night palettes.</div>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" id="dark-mode-toggle">
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Background Image Opacity</div>
+                  <div class="setting-desc">Tune how softly assets/background.png sits behind the glass card.</div>
+                </div>
+                <div class="setting-control">
+                  <input type="range" class="range-input" id="bg-opacity-slider" min="0" max="1" step="0.05" value="0.92">
+                  <span id="bg-opacity-label" style="font-size:12px; font-weight:700; width:36px;">92%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title">Audio</div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Rain Ambient Noise</div>
+                  <div class="setting-desc">Continuous soothing rain in the background.</div>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" id="rain-toggle">
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Rain Volume</div>
+                  <div class="setting-desc">Adjust the volume of the rain mix.</div>
+                </div>
+                <div class="setting-control">
+                  <input type="range" class="range-input" id="rain-vol-slider" min="0" max="1" step="0.05" value="0.5">
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">UI Sound Effects</div>
+                  <div class="setting-desc">Gentle click.mp3 and reward ding.mp3 cues.</div>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" id="sfx-toggle" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Music Volume</div>
+                  <div class="setting-desc">Adjust volume for ambient study tracks.</div>
+                </div>
+                <div class="setting-control">
+                  <input type="range" class="range-input" id="music-vol-slider" min="0" max="1" step="0.05" value="0.6">
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">SFX Volume</div>
+                  <div class="setting-desc">Adjust volume for clicks, dings, and alarms.</div>
+                </div>
+                <div class="setting-control">
+                  <input type="range" class="range-input" id="sfx-vol-slider" min="0" max="1" step="0.05" value="0.55">
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Selected Alarm</div>
+                  <div class="setting-desc">Synced with alarms unlocked in the Treats Shop.</div>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" id="alarm-select"></select>
+                  <button class="btn btn-soft btn-sm" id="test-alarm-btn" type="button">Test Alarm</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title">Timer Preferences</div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Focus Duration (min)</div>
+                  <div class="setting-desc">Between 5 and 60 minutes.</div>
+                </div>
+                <div class="setting-control">
+                  <input type="number" class="num-input" id="focus-mins-input" min="5" max="60" value="25">
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Break Duration (min)</div>
+                  <div class="setting-desc">Between 1 and 30 minutes.</div>
+                </div>
+                <div class="setting-control">
+                  <input type="number" class="num-input" id="break-mins-input" min="1" max="30" value="5">
+                </div>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Auto-start Break</div>
+                  <div class="setting-desc">Automatically begin Break Time after a Focus Session ends.</div>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" id="auto-break-toggle">
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title">Data Backup</div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Export / Import Backup</div>
+                  <div class="setting-desc">Save your progress or restore from a JSON backup file.</div>
+                </div>
+                <div class="setting-control" style="gap: 8px;">
+                  <button class="btn btn-soft btn-sm" id="export-data-btn" type="button">Export Data</button>
+                  <button class="btn btn-soft btn-sm" id="import-data-btn" type="button">Import Data</button>
+                  <input type="file" id="import-file-input" accept=".json" style="display:none;">
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title">Danger Zone</div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">Factory Reset</div>
+                  <div class="setting-desc">Clear all saved treats, unlocks, tasks, settings, and session history.</div>
+                </div>
+                <div class="setting-control">
+                  <button class="btn btn-outline btn-sm" id="open-reset-modal-btn" type="button">Clear All Data</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Strict Mode Tab-Switch Failure Modal -->
+  <div class="modal-overlay" id="strict-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">session reset</h3>
+      <p class="modal-text">Your study session was reset because you switched tabs while in Strict Mode. Take a gentle breath and start again whenever you are ready.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="strict-ok-btn" type="button">Okay, try again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Factory Reset Confirmation Modal -->
+  <div class="modal-overlay" id="reset-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">clear all data?</h3>
+      <p class="modal-text">This will erase your treats, unlocked themes, music tracks, alarms, quick tasks, and statistics. This cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="confirm-reset-btn" type="button">Yes, Reset</button>
+        <button class="btn btn-outline" id="cancel-reset-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    /* ==========================================================================
+       INLINE SVG FALLBACKS (USED ONLY ON IMG ERROR)
+       ========================================================================== */
+    function makeCatSvg(isBreak, frame) {
+      const bodyFill = '#fffaf5';
+      const outline = '#4a3735';
+      const pink = '#f2a2b2';
+      const eyes = isBreak
+        ? `<path d="M58 68 Q65 60 72 68" stroke="${outline}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M88 68 Q95 60 102 68" stroke="${outline}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+        : `<line x1="57" y1="68" x2="72" y2="68" stroke="${outline}" stroke-width="4" stroke-linecap="round"/><line x1="88" y1="68" x2="103" y2="68" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>`;
+      const arm = frame === 2
+        ? `<path d="M40 98 Q26 84 30 70" stroke="${outline}" stroke-width="6" fill="none" stroke-linecap="round"/>`
+        : `<path d="M42 106 Q32 98 34 86" stroke="${outline}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+      const toy = isBreak
+        ? `<circle cx="${frame === 2 ? 124 : 118}" cy="${frame === 2 ? 122 : 126}" r="11" fill="${pink}" stroke="${outline}" stroke-width="3.5"/>`
+        : `<text x="112" y="${frame === 2 ? 42 : 48}" font-family="Quicksand, sans-serif" font-weight="700" font-size="14" fill="${outline}" opacity="0.65">z</text>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 152">
+        <path d="M46 58 L38 28 L66 44 Z" fill="${bodyFill}" stroke="${outline}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M114 58 L122 28 L94 44 Z" fill="${bodyFill}" stroke="${outline}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M49 52 L44 36 L60 46 Z" fill="${pink}"/>
+        <path d="M111 52 L116 36 L100 46 Z" fill="${pink}"/>
+        <ellipse cx="80" cy="70" rx="40" ry="30" fill="${bodyFill}" stroke="${outline}" stroke-width="5"/>
+        <ellipse cx="80" cy="116" rx="34" ry="26" fill="${bodyFill}" stroke="${outline}" stroke-width="5"/>
+        <circle cx="56" cy="76" r="5" fill="${pink}" opacity="0.65"/>
+        <circle cx="104" cy="76" r="5" fill="${pink}" opacity="0.65"/>
+        ${eyes}
+        <circle cx="80" cy="75" r="2.5" fill="${outline}"/>
+        <ellipse cx="66" cy="136" rx="10" ry="6" fill="${pink}" stroke="${outline}" stroke-width="4"/>
+        <ellipse cx="94" cy="136" rx="10" ry="6" fill="${pink}" stroke="${outline}" stroke-width="4"/>
+        ${arm}${toy}
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function makeCoverFallback(color) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+        <rect width="60" height="60" rx="12" fill="${color}"/>
+        <circle cx="30" cy="30" r="16" fill="rgba(255,255,255,0.48)"/>
+        <circle cx="30" cy="30" r="5" fill="#4a3735"/>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    /* ==========================================================================
+       CATALOG: 7 THEMES, 4 MUSIC TRACKS, 5 ALARMS
+       ========================================================================== */
+    const THEMES = [
+      { id: 'strawberry', name: 'Strawberry Cream', cost: 0, lightBg: '#fdf5ee', lightAcc: '#f2a2b2', darkBg: '#1e181a', darkAcc: '#d98296' },
+      { id: 'mocha',      name: 'Mocha Brown',      cost: 1, lightBg: '#f4ece2', lightAcc: '#b48a68', darkBg: '#181310', darkAcc: '#cfa786' },
+      { id: 'matcha',     name: 'Matcha Latte',     cost: 1, lightBg: '#f2f7f1', lightAcc: '#86a87f', darkBg: '#151c16', darkAcc: '#86ae82' },
+      { id: 'lavender',   name: 'Lavender Mist',    cost: 1, lightBg: '#f5f1fb', lightAcc: '#a68ed4', darkBg: '#191524', darkAcc: '#ab95d8' },
+      { id: 'sunset',     name: 'Sunset Peach',     cost: 1, lightBg: '#fdf1e8', lightAcc: '#e8926a', darkBg: '#1f1613', darkAcc: '#e28d69' },
+      { id: 'ocean',      name: 'Ocean Breeze',     cost: 1, lightBg: '#eef5f9', lightAcc: '#74a3c4', darkBg: '#121b23', darkAcc: '#7aa9cb' },
+      { id: 'rose',       name: 'Rose Petal',       cost: 1, lightBg: '#fcf0f4', lightAcc: '#d77998', darkBg: '#1f1419', darkAcc: '#d97e9b' }
+    ];
+
+    const TRACKS = [
+      { id: 'track1', title: 'Pop Rocks',      src: 'assets/track1.mp3', cover: 'assets/track1.png', cost: 0, color: '#f2c5cf' },
+      { id: 'track2', title: 'Cafe Afternoon', src: 'assets/track2.mp3', cover: 'assets/track2.png', cost: 1, color: '#d4c3b3' },
+      { id: 'track3', title: 'Midnight Lo-Fi', src: 'assets/track3.mp3', cover: 'assets/track3.png', cost: 1, color: '#d4c8e8' },
+      { id: 'track4', title: 'Cloudy Desk',    src: 'assets/track4.mp3', cover: 'assets/track4.png', cost: 1, color: '#c8ddeb' }
+    ];
+
+    const ALARMS = [
+      { id: 'alarm1', name: 'Victory',        file: 'alarm1.mp3', src: 'assets/alarm1.mp3', cost: 0, note: 'Default' },
+      { id: 'alarm2', name: 'Yay!',           file: 'alarm2.mp3', src: 'assets/alarm2.mp3', cost: 1, note: 'Shop unlock' },
+      { id: 'alarm3', name: 'Trumpet!',       file: 'alarm3.mp3', src: 'assets/alarm3.mp3', cost: 1, note: 'Shop unlock' },
+      { id: 'alarm4', name: 'Sparkle',        file: 'alarm4.mp3', src: 'assets/alarm4.mp3', cost: 1, note: 'Shop unlock' },
+      { id: 'alarm5', name: 'Bits',           file: 'alarm5.mp3', src: 'assets/alarm5.mp3', cost: 0, note: 'Free bonus' }
+    ];
+
+    /* ==========================================================================
+       STATE & PERSISTENCE (localStorage key: snoozecat_state_v1)
+       ========================================================================== */
+    const STORAGE_KEY = 'snoozecat_state_v1';
+
+    const DEFAULT_STATE = {
+      treats: 0,
+      theme: 'strawberry',
+      darkMode: false,
+      bgOpacity: 0.92,
+      unlockedThemes: ['strawberry'],
+      unlockedTracks: ['track1'],
+      unlockedAlarms: ['alarm1', 'alarm5'],
+      activeAlarm: 'alarm1',
+      mode: 'strict',
+      focusMins: 25,
+      breakMins: 5,
+      autoBreak: false,
+      rainEnabled: false,
+      rainVol: 0.5,
+      sfxEnabled: true,
+      musicVol: 0.6,
+      sfxVol: 0.55,
+      tasks: [],
+      stats: {
+        totalMinutes: 0,
+        totalSessions: 0,
+        strictSessions: 0,
+        openSessions: 0,
+        treatsEarned: 0,
+        streak: 0,
+        dailyMinutes: {},
+        subjectMinutes: {},
+        sessions: []
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        
+        // Ensure nested properties exist for legacy saves
+        const stats = parsed.stats || {};
+        stats.subjectMinutes = stats.subjectMinutes || {};
+        
+        if (parsed.rainEnabled === undefined) parsed.rainEnabled = false;
+        if (parsed.rainVol === undefined) parsed.rainVol = 0.5;
+
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          stats: {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE.stats)),
+            ...stats
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /* ==========================================================================
+       SAFE AUDIO HELPERS
+       ========================================================================== */
+    const clickAudio = new Audio('assets/click.mp3');
+    const dingAudio = new Audio('assets/ding.mp3');
+    const meow1Audio = new Audio('assets/meow1.mp3');
+    const meow2Audio = new Audio('assets/meow2.mp3');
+    const rainAudio = new Audio('assets/rain.mp3');
+    rainAudio.loop = true;
+    const musicAudio = new Audio();
+    const previewAudio = new Audio();
+    
+    let activePreviewId = null;
+    let musicPlaying = false;
+    let currentTrackIdx = 0;
+    let meowToggle = false;
+
+    function playSfx(type) {
+      if (!state.sfxEnabled) return;
+      const a = type === 'ding' ? dingAudio : clickAudio;
+      try {
+        a.currentTime = 0;
+        a.volume = state.sfxVol;
+        a.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    function playAlarm(alarmId) {
+      const al = ALARMS.find(x => x.id === alarmId) || ALARMS[0];
+      try {
+        const a = new Audio(al.src);
+        a.volume = state.sfxVol;
+        a.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    function updateRain() {
+      if (state.rainEnabled) {
+        rainAudio.volume = state.rainVol;
+        if (rainAudio.paused) rainAudio.play().catch(()=>{});
+      } else {
+        rainAudio.pause();
+      }
+    }
+
+    function stopPreview() {
+      try {
+        previewAudio.pause();
+        previewAudio.currentTime = 0;
+      } catch (e) {}
+      activePreviewId = null;
+      renderShop();
+    }
+
+    function togglePreview(id, src) {
+      if (activePreviewId === id && !previewAudio.paused) {
+        stopPreview();
+        return;
+      }
+      if (musicPlaying) {
+        musicAudio.pause();
+        musicPlaying = false;
+        updateMusicUI();
+      }
+      try {
+        previewAudio.src = src;
+        previewAudio.volume = state.sfxVol;
+        activePreviewId = id;
+        previewAudio.play().catch(() => {});
+        previewAudio.onended = () => {
+          activePreviewId = null;
+          renderShop();
+        };
+      } catch (e) {}
+      renderShop();
+    }
+
+    /* ==========================================================================
+       TOASTS, TREATS & SPEECH BUBBLES
+       ========================================================================== */
+    function showToast(msg) {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2600);
+    }
+
+    function updateTreatUI(pulse = false) {
+      document.getElementById('treat-count').textContent = state.treats;
+      document.getElementById('shop-treat-balance').textContent = state.treats;
+      if (pulse) {
+        const pill = document.getElementById('treat-pill');
+        pill.classList.remove('pulse');
+        void pill.offsetWidth;
+        pill.classList.add('pulse');
+      }
+    }
+
+    function awardTreat(reason) {
+      state.treats += 1;
+      state.stats.treatsEarned += 1;
+      saveState();
+      updateTreatUI(true);
+      playSfx('ding');
+      if (reason) showToast(`+1 treat: ${reason}`);
+    }
+
+    const speechBubble = document.getElementById('cat-speech-bubble');
+    let bubbleTimeout;
+    const catQuotes = [
+      "you got this!", "so cozy...", "purr...", "keep it up!", 
+      "i believe in you!", "focus mode engaged!", "meow~"
+    ];
+
+    function showCatBubble(text) {
+      speechBubble.textContent = text;
+      speechBubble.classList.add('show');
+      clearTimeout(bubbleTimeout);
+      bubbleTimeout = setTimeout(() => {
+        speechBubble.classList.remove('show');
+      }, 3500);
+    }
+
+    /* ==========================================================================
+       THEME, DARK MODE & BACKGROUND OPACITY
+       ========================================================================== */
+    function applyAppearance() {
+      document.body.setAttribute('data-theme', state.theme);
+      document.body.classList.toggle('dark-mode', state.darkMode);
+      document.getElementById('bg-layer').style.setProperty('--bg-opacity', state.bgOpacity);
+      document.getElementById('dark-mode-toggle').checked = state.darkMode;
+      document.getElementById('bg-opacity-slider').value = state.bgOpacity;
+      document.getElementById('bg-opacity-label').textContent = `${Math.round(state.bgOpacity * 100)}%`;
+    }
+
+    /* ==========================================================================
+       NAVIGATION
+       ========================================================================== */
+    function switchView(viewId) {
+      stopPreview();
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === viewId));
+      if (viewId === 'view-stats') renderStats();
+      if (viewId === 'view-shop') renderShop();
+      if (viewId === 'view-settings') renderSettings();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playSfx('click');
+        switchView(btn.dataset.view);
+      });
+    });
+    document.getElementById('treat-pill').addEventListener('click', () => {
+      playSfx('click');
+      switchView('view-shop');
+    });
+
+    /* ==========================================================================
+       KEYBOARD SHORTCUTS
+       ========================================================================== */
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.target.isContentEditable) return;
+
+      if (e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault(); 
+        document.getElementById('start-pause-btn').click();
+      } else if (e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        document.getElementById('reset-btn').click();
+      } else if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        document.getElementById('play-pause-btn').click();
+      }
+    });
+
+    /* ==========================================================================
+       TIMER & STRICT MODE
+       ========================================================================== */
+    let phase = 'focus'; 
+    let status = 'idle'; 
+    let timeLeft = state.focusMins * 60;
+    let timerInterval = null;
+    let catAnimInterval = null;
+    let catFrame = 1;
+    let strictFailed = false;
+
+    const timerDisplay = document.getElementById('timer-display');
+    const timerBadge = document.getElementById('timer-badge');
+    const startPauseBtn = document.getElementById('start-pause-btn');
+    const breakModeBtn = document.getElementById('break-mode-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const homeSubtitle = document.getElementById('home-subtitle');
+    const catSprite = document.getElementById('cat-sprite');
+    const catStatusPill = document.getElementById('cat-status-pill');
+    const catStage = document.getElementById('cat-click-target');
+    const modeToggle = document.getElementById('mode-toggle');
+    const modeDesc = document.getElementById('mode-desc');
+    const subjectInput = document.getElementById('subject-input');
+
+    function setCatFrame(isBreak, frame) {
+      const idx = isBreak ? (frame === 1 ? 3 : 4) : (frame === 1 ? 1 : 2);
+      catSprite.onerror = () => {
+        catSprite.onerror = null;
+        catSprite.src = makeCatSvg(isBreak, frame);
+      };
+      catSprite.src = `assets/cat${idx}.png`;
+    }
+
+    function startCatAnim() {
+      stopCatAnim();
+      catAnimInterval = setInterval(() => {
+        catFrame = catFrame === 1 ? 2 : 1;
+        setCatFrame(phase === 'break', catFrame);
+      }, 650);
+    }
+    function stopCatAnim() {
+      if (catAnimInterval) clearInterval(catAnimInterval);
+      catAnimInterval = null;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const formatted = formatTime(timeLeft);
+      timerDisplay.textContent = formatted;
+      document.title = status === 'running' ? `${formatted} | snoozecat` : 'snoozecat — cozy study timer';
+
+      modeToggle.classList.toggle('locked', phase === 'focus' && status !== 'idle');
+      
+      if (status === 'paused') {
+        timerBadge.textContent = 'PAUSED';
+        startPauseBtn.textContent = 'Resume';
+        homeSubtitle.textContent = 'paused — press start session when ready';
+        catStatusPill.textContent = 'purring...';
+      } else if (status === 'running') {
+        timerBadge.textContent = phase === 'focus' ? 'FOCUS SESSION' : 'BREAK TIME';
+        startPauseBtn.textContent = 'Pause';
+        homeSubtitle.textContent = phase === 'focus'
+          ? 'shh... snoozecat is studying with you'
+          : 'stretch, hydrate, and relax';
+        catStatusPill.textContent = phase === 'focus' ? 'focusing...' : 'break time';
+      } else {
+        timerBadge.textContent = phase === 'focus' ? 'FOCUS SESSION' : 'BREAK TIME';
+        startPauseBtn.textContent = phase === 'focus' ? 'Start Session' : 'Start Break';
+        homeSubtitle.textContent = phase === 'focus'
+          ? "press start session to begin"
+          : 'ready for a cozy break';
+        catStatusPill.textContent = phase === 'focus' ? 'ready to focus' : 'break time';
+      }
+      breakModeBtn.textContent = phase === 'focus' ? 'Break Time' : 'Focus Mode';
+    }
+
+    function updateModeUI() {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+      modeDesc.textContent = state.mode === 'strict'
+        ? 'Strict Mode: stay on this tab while focusing—switching tabs resets the session.'
+        : 'Open Mode: freely switch tabs for research or notes without interrupting your session.';
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (phase === 'focus' && status !== 'idle') {
+          showToast('Reset or finish your session to switch modes.');
+          return;
+        }
+        playSfx('click');
+        state.mode = btn.dataset.mode;
+        saveState();
+        updateModeUI();
+      });
+    });
+
+    function clearLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function startTimer() {
+      if (status === 'running') return;
+      status = 'running';
+      startCatAnim();
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        if (timeLeft <= 0) {
+          completePhase();
+        } else {
+          const f = formatTime(timeLeft);
+          timerDisplay.textContent = f;
+          document.title = `${f} | snoozecat`;
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearLoop();
+      stopCatAnim();
+      status = 'paused';
+      updateTimerUI();
+    }
+
+    function resetTimer(targetPhase = phase) {
+      clearLoop();
+      stopCatAnim();
+      phase = targetPhase;
+      status = 'idle';
+      timeLeft = (phase === 'focus' ? state.focusMins : state.breakMins) * 60;
+      catFrame = 1;
+      setCatFrame(phase === 'break', 1);
+      updateTimerUI();
+    }
+
+    function completePhase() {
+      clearLoop();
+      stopCatAnim();
+      playAlarm(state.activeAlarm);
+
+      if (phase === 'focus') {
+        recordSession(state.focusMins, state.mode);
+        showCatBubble("great job!");
+        setTimeout(() => awardTreat('focus session complete'), 280);
+        phase = 'break';
+        timeLeft = state.breakMins * 60;
+        status = 'idle';
+        setCatFrame(true, 1);
+        updateTimerUI();
+        if (state.autoBreak) startTimer();
+      } else {
+        showToast('Break complete! Ready for another session.');
+        resetTimer('focus');
+      }
+    }
+
+    startPauseBtn.addEventListener('click', () => {
+      playSfx('click');
+      if (status === 'running') pauseTimer();
+      else startTimer();
+    });
+    breakModeBtn.addEventListener('click', () => {
+      playSfx('click');
+      resetTimer(phase === 'focus' ? 'break' : 'focus');
+    });
+    resetBtn.addEventListener('click', () => {
+      playSfx('click');
+      resetTimer(phase);
+    });
+
+    // Petting the Cat (NO timer interruption)
+    function petCat() {
+      if (state.sfxEnabled) {
+        const meow = meowToggle ? meow2Audio : meow1Audio;
+        meowToggle = !meowToggle;
+        meow.currentTime = 0;
+        meow.volume = state.sfxVol;
+        meow.play().catch(() => {});
+      }
+
+      catStage.classList.remove('bounce');
+      void catStage.offsetWidth;
+      catStage.classList.add('bounce');
+      
+      const randomQuote = catQuotes[Math.floor(Math.random() * catQuotes.length)];
+      showCatBubble(randomQuote);
+    }
+    catStage.addEventListener('click', petCat);
+
+    // Strict Mode Visibility API
+    const strictModal = document.getElementById('strict-modal');
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.mode === 'strict' && phase === 'focus' && status === 'running') {
+        strictFailed = true;
+        resetTimer('focus');
+      } else if (!document.hidden && strictFailed) {
+        strictFailed = false;
+        strictModal.classList.add('active');
+      }
+    });
+    document.getElementById('strict-ok-btn').addEventListener('click', () => {
+      playSfx('click');
+      strictModal.classList.remove('active');
+    });
+
+    /* ==========================================================================
+       QUICK TASKS (ONE-TIME +1 TREAT REWARD) & SWEEP BUTTON
+       ========================================================================== */
+    const taskForm = document.getElementById('task-form');
+    const taskInput = document.getElementById('task-input');
+    const taskList = document.getElementById('task-list');
+    const clearTasksBtn = document.getElementById('clear-tasks-btn');
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      if (state.tasks.length === 0) {
+        const empty = document.createElement('li');
+        empty.style.cssText = 'font-size:12.5px; color:var(--text-muted); font-style:italic; padding:4px 2px;';
+        empty.textContent = 'No tasks yet. Add one above to get started.';
+        taskList.appendChild(empty);
+        return;
+      }
+
+      state.tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = `task-item${task.done ? ' done' : ''}`;
+        const checkSvg = task.done
+          ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+          : '';
+        li.innerHTML = `
+          <div class="task-left">
+            <span class="task-check">${checkSvg}</span>
+            <span class="task-text"></span>
+          </div>
+          <button type="button" class="task-del" aria-label="Delete task">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>`;
+        li.querySelector('.task-text').textContent = task.text;
+
+        li.querySelector('.task-left').addEventListener('click', () => {
+          playSfx('click');
+          task.done = !task.done;
+          let justRewarded = false;
+          if (task.done && !task.rewarded) {
+            task.rewarded = true;
+            justRewarded = true;
+            awardTreat('task completed');
+          }
+          saveState();
+          renderTasks();
+          if (justRewarded) {
+            const plus = document.createElement('span');
+            plus.className = 'float-plus';
+            plus.textContent = '+1';
+            li.appendChild(plus);
+          }
+        });
+
+        li.querySelector('.task-del').addEventListener('click', () => {
+          playSfx('click');
+          state.tasks = state.tasks.filter(t => t.id !== task.id);
+          saveState();
+          renderTasks();
+        });
+
+        taskList.appendChild(li);
+      });
+    }
+
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = taskInput.value.trim();
+      if (!text) return;
+      playSfx('click');
+      state.tasks.unshift({ id: Date.now() + Math.random(), text, done: false, rewarded: false });
+      taskInput.value = '';
+      saveState();
+      renderTasks();
+    });
+
+    clearTasksBtn.addEventListener('click', () => {
+      playSfx('click');
+      const len = state.tasks.length;
+      state.tasks = state.tasks.filter(t => !t.done);
+      if (state.tasks.length < len) {
+        saveState();
+        renderTasks();
+        showToast('Completed tasks cleaned up.');
+      }
+    });
+
+    /* ==========================================================================
+       STATISTICS / JOURNAL (WITH SUBJECT TRACKING)
+       ========================================================================== */
+    function computeStreak() {
+      const dm = state.stats.dailyMinutes;
+      const todayKey = getDateKey(new Date());
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      const yKey = getDateKey(y);
+
+      let cursor = null;
+      if ((dm[todayKey] || 0) > 0) cursor = new Date();
+      else if ((dm[yKey] || 0) > 0) cursor = y;
+
+      let count = 0;
+      while (cursor) {
+        const k = getDateKey(cursor);
+        if ((dm[k] || 0) > 0) {
+          count += 1;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      state.stats.streak = count;
+    }
+
+    function recordSession(duration, mode) {
+      const subjInputVal = subjectInput.value.trim();
+      const subj = subjInputVal ? subjInputVal : 'Uncategorized';
+
+      const now = new Date();
+      const key = getDateKey(now);
+      state.stats.totalMinutes += duration;
+      state.stats.totalSessions += 1;
+      if (mode === 'strict') state.stats.strictSessions += 1;
+      else state.stats.openSessions += 1;
+      
+      state.stats.dailyMinutes[key] = (state.stats.dailyMinutes[key] || 0) + duration;
+      state.stats.subjectMinutes[subj] = (state.stats.subjectMinutes[subj] || 0) + duration;
+      
+      state.stats.sessions.unshift({
+        timestamp: now.toISOString(),
+        duration,
+        mode,
+        phase: 'focus',
+        subject: subj
+      });
+      if (state.stats.sessions.length > 40) state.stats.sessions.length = 40;
+      computeStreak();
+      saveState();
+    }
+
+    function renderStats() {
+      computeStreak();
+      const h = Math.floor(state.stats.totalMinutes / 60);
+      const m = state.stats.totalMinutes % 60;
+      document.getElementById('kpi-total-time').textContent = `${h}h ${m}m`;
+      document.getElementById('kpi-sessions').textContent = state.stats.totalSessions;
+      document.getElementById('kpi-sessions-split').textContent = `${state.stats.strictSessions} strict / ${state.stats.openSessions} open`;
+      document.getElementById('kpi-streak').textContent = state.stats.streak;
+      document.getElementById('kpi-treats-earned').textContent = state.stats.treatsEarned;
+
+      // Render Subjects
+      const subjList = document.getElementById('subject-breakdown-list');
+      subjList.innerHTML = '';
+      const subjs = Object.entries(state.stats.subjectMinutes).sort((a,b)=>b[1]-a[1]);
+      if(subjs.length === 0) {
+        subjList.innerHTML = '<div class="empty-state">No subjects logged yet.</div>';
+      } else {
+        subjs.forEach(([s, mins]) => {
+          const el = document.createElement('div');
+          el.className = 'subject-item';
+          const hrs = Math.floor(mins/60);
+          const remM = mins%60;
+          const tStr = hrs > 0 ? `${hrs}h ${remM}m` : `${mins}m`;
+          el.innerHTML = `<span>${s}</span><span class="mins">${tStr}</span>`;
+          subjList.appendChild(el);
+        });
+      }
+
+      // Render Weekly Chart
+      const chart = document.getElementById('weekly-chart');
+      const labels = document.getElementById('weekly-labels');
+      chart.innerHTML = '';
+      labels.innerHTML = '';
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const days = [];
+      let maxMin = 0;
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const mins = state.stats.dailyMinutes[getDateKey(d)] || 0;
+        if (mins > maxMin) maxMin = mins;
+        days.push({ label: dayNames[d.getDay()], isToday: i === 0, mins });
+      }
+      const scale = Math.max(maxMin, 25);
+
+      days.forEach(d => {
+        const pct = d.mins > 0 ? Math.max(8, Math.round((d.mins / scale) * 100)) : 4;
+        const col = document.createElement('div');
+        col.className = `bar-col${d.isToday ? ' today' : ''}`;
+        col.innerHTML = `<div class="bar-min">${d.mins > 0 ? d.mins + 'm' : ''}</div><div class="bar-fill" style="height:${pct}%;"></div>`;
+        chart.appendChild(col);
+
+        const lbl = document.createElement('div');
+        lbl.className = `bar-day${d.isToday ? ' today' : ''}`;
+        lbl.textContent = d.label;
+        labels.appendChild(lbl);
+      });
+
+      // Render Recent Sessions
+      const list = document.getElementById('recent-sessions-list');
+      list.innerHTML = '';
+      if (state.stats.sessions.length === 0) {
+        list.innerHTML = `<div class="empty-state">No completed sessions yet. Finish a focus block to see it logged here.</div>`;
+        return;
+      }
+      state.stats.sessions.slice(0, 10).forEach(s => {
+        const dt = new Date(s.timestamp);
+        const dateStr = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const timeStr = dt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        const row = document.createElement('div');
+        row.className = 'session-item';
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:9px;">
+            <span class="mode-chip ${s.mode}">${s.mode}</span>
+            <span class="mode-chip">${s.subject || 'Uncategorized'}</span>
+            <span>${dateStr}, ${timeStr}</span>
+          </div>
+          <div style="font-weight:700;">${s.duration} min</div>`;
+        list.appendChild(row);
+      });
+    }
+
+    /* ==========================================================================
+       CATEGORIZED TREATS SHOP
+       ========================================================================== */
+    function buyItem(type, id, label) {
+      if (state.treats < 1) {
+        showToast('Not enough treats. Complete a task or focus session to earn +1.');
+        return;
+      }
+      state.treats -= 1;
+      if (type === 'theme') {
+        if (!state.unlockedThemes.includes(id)) state.unlockedThemes.push(id);
+        state.theme = id;
+        applyAppearance();
+      } else if (type === 'music') {
+        if (!state.unlockedTracks.includes(id)) state.unlockedTracks.push(id);
+      } else if (type === 'alarm') {
+        if (!state.unlockedAlarms.includes(id)) state.unlockedAlarms.push(id);
+        state.activeAlarm = id;
+      }
+      saveState();
+      updateTreatUI(true);
+      playSfx('ding');
+      showToast(`Unlocked ${label}!`);
+      renderShop();
+      renderSettings();
+    }
+
+    function renderShop() {
+      // 1. Themes
+      const themesGrid = document.getElementById('shop-themes-grid');
+      themesGrid.innerHTML = '';
+      THEMES.forEach(t => {
+        const owned = state.unlockedThemes.includes(t.id);
+        const equipped = state.theme === t.id;
+        const card = document.createElement('div');
+        card.className = 'shop-card';
+        card.innerHTML = `
+          <div>
+            <div class="card-title">${t.name}</div>
+            <div class="card-meta">${t.cost === 0 ? 'Default / Owned' : 'Light + Dark palette'}</div>
+          </div>
+          <div class="dual-swatch">
+            <div class="swatch-half" style="background:${t.lightBg}; color:#444;"><span class="swatch-dot" style="background:${t.lightAcc};"></span>Light</div>
+            <div class="swatch-half" style="background:${t.darkBg}; color:#eee;"><span class="swatch-dot" style="background:${t.darkAcc};"></span>Dark</div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn ${equipped ? 'equipped' : (owned ? 'btn-soft' : 'btn-primary')}">
+              ${equipped ? 'Equipped' : (owned ? 'Equip' : 'Buy (1 Treat)')}
+            </button>
+          </div>`;
+        card.querySelector('button').addEventListener('click', () => {
+          playSfx('click');
+          if (equipped) return;
+          if (owned) {
+            state.theme = t.id;
+            saveState();
+            applyAppearance();
+            renderShop();
+            showToast(`Equipped ${t.name}.`);
+          } else {
+            buyItem('theme', t.id, t.name);
+          }
+        });
+        themesGrid.appendChild(card);
+      });
+
+      // 2. Music Tracks
+      const musicGrid = document.getElementById('shop-music-grid');
+      musicGrid.innerHTML = '';
+      TRACKS.forEach(tr => {
+        const owned = state.unlockedTracks.includes(tr.id);
+        const previewing = activePreviewId === tr.id;
+        const card = document.createElement('div');
+        card.className = 'shop-card';
+        card.innerHTML = `
+          <div class="card-top">
+            <img class="track-thumb" src="${tr.cover}" alt="${tr.title}">
+            <div>
+              <div class="card-title">♬ ${tr.title}</div>
+              <div class="card-meta">${tr.cost === 0 ? 'Default / Owned' : 'Ambient track'}</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-outline preview-btn">${previewing ? 'Stop' : 'Preview'}</button>
+            <button type="button" class="btn ${owned ? 'equipped' : 'btn-primary'} action-btn">
+              ${owned ? 'Owned' : 'Buy (1 Treat)'}
+            </button>
+          </div>`;
+        const img = card.querySelector('img');
+        img.onerror = () => { img.onerror = null; img.src = makeCoverFallback(tr.color); };
+        card.querySelector('.preview-btn').addEventListener('click', () => {
+          playSfx('click');
+          togglePreview(tr.id, tr.src);
+        });
+        card.querySelector('.action-btn').addEventListener('click', () => {
+          playSfx('click');
+          if (owned) {
+            stopPreview();
+            const list = getUnlockedTracks();
+            currentTrackIdx = Math.max(0, list.findIndex(x => x.id === tr.id));
+            loadTrack(currentTrackIdx, true);
+            showToast(`Now playing: ${tr.title}`);
+          } else {
+            buyItem('music', tr.id, tr.title);
+          }
+        });
+        musicGrid.appendChild(card);
+      });
+
+      // 3. Alarm Sounds
+      const alarmsGrid = document.getElementById('shop-alarms-grid');
+      alarmsGrid.innerHTML = '';
+      ALARMS.forEach(al => {
+        const owned = state.unlockedAlarms.includes(al.id);
+        const selected = state.activeAlarm === al.id;
+        const previewing = activePreviewId === al.id;
+        const card = document.createElement('div');
+        card.className = 'shop-card';
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="alarm-icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="card-title">${al.name}</div>
+              <div class="card-meta">${al.file} · ${al.note}</div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-outline preview-btn">${previewing ? 'Stop' : 'Preview'}</button>
+            <button type="button" class="btn ${selected ? 'equipped' : (owned ? 'btn-soft' : 'btn-primary')} action-btn">
+              ${selected ? 'Selected' : (owned ? 'Select' : 'Buy (1 Treat)')}
+            </button>
+          </div>`;
+        card.querySelector('.preview-btn').addEventListener('click', () => {
+          playSfx('click');
+          togglePreview(al.id, al.src);
+        });
+        card.querySelector('.action-btn').addEventListener('click', () => {
+          playSfx('click');
+          if (selected) return;
+          if (owned) {
+            state.activeAlarm = al.id;
+            saveState();
+            renderShop();
+            renderSettings();
+            showToast(`Alarm set to ${al.name}.`);
+          } else {
+            buyItem('alarm', al.id, al.name);
+          }
+        });
+        alarmsGrid.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       SETTINGS & DATA BACKUP
+       ========================================================================== */
+    function renderSettings() {
+      document.getElementById('dark-mode-toggle').checked = state.darkMode;
+      document.getElementById('bg-opacity-slider').value = state.bgOpacity;
+      document.getElementById('bg-opacity-label').textContent = `${Math.round(state.bgOpacity * 100)}%`;
+      document.getElementById('rain-toggle').checked = state.rainEnabled;
+      document.getElementById('rain-vol-slider').value = state.rainVol;
+      document.getElementById('sfx-toggle').checked = state.sfxEnabled;
+      document.getElementById('music-vol-slider').value = state.musicVol;
+      document.getElementById('sfx-vol-slider').value = state.sfxVol;
+      document.getElementById('focus-mins-input').value = state.focusMins;
+      document.getElementById('break-mins-input').value = state.breakMins;
+      document.getElementById('auto-break-toggle').checked = state.autoBreak;
+
+      const sel = document.getElementById('alarm-select');
+      sel.innerHTML = '';
+      ALARMS.filter(a => state.unlockedAlarms.includes(a.id)).forEach(al => {
+        const opt = document.createElement('option');
+        opt.value = al.id;
+        opt.textContent = `${al.name} (${al.file})`;
+        if (al.id === state.activeAlarm) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    document.getElementById('dark-mode-toggle').addEventListener('change', (e) => {
+      playSfx('click');
+      state.darkMode = e.target.checked;
+      saveState();
+      applyAppearance();
+    });
+    document.getElementById('bg-opacity-slider').addEventListener('input', (e) => {
+      state.bgOpacity = parseFloat(e.target.value);
+      applyAppearance();
+      saveState();
+    });
+    
+    // Rain Audio Events
+    document.getElementById('rain-toggle').addEventListener('change', (e) => {
+      state.rainEnabled = e.target.checked;
+      saveState();
+      if (state.sfxEnabled) playSfx('click');
+      updateRain();
+    });
+    document.getElementById('rain-vol-slider').addEventListener('input', (e) => {
+      state.rainVol = parseFloat(e.target.value);
+      saveState();
+      updateRain();
+    });
+    
+    document.getElementById('sfx-toggle').addEventListener('change', (e) => {
+      state.sfxEnabled = e.target.checked;
+      saveState();
+      if (state.sfxEnabled) playSfx('click');
+    });
+    document.getElementById('music-vol-slider').addEventListener('input', (e) => {
+      state.musicVol = parseFloat(e.target.value);
+      musicAudio.volume = state.musicVol;
+      saveState();
+    });
+    document.getElementById('sfx-vol-slider').addEventListener('input', (e) => {
+      state.sfxVol = parseFloat(e.target.value);
+      saveState();
+    });
+    document.getElementById('alarm-select').addEventListener('change', (e) => {
+      playSfx('click');
+      state.activeAlarm = e.target.value;
+      saveState();
+    });
+    document.getElementById('test-alarm-btn').addEventListener('click', () => {
+      playSfx('click');
+      const al = ALARMS.find(a => a.id === state.activeAlarm) || ALARMS[0];
+      togglePreview('settings-' + al.id, al.src);
+    });
+    document.getElementById('focus-mins-input').addEventListener('change', (e) => {
+      const val = Math.min(60, Math.max(5, parseInt(e.target.value, 10) || 25));
+      state.focusMins = val;
+      e.target.value = val;
+      saveState();
+      if (phase === 'focus' && status === 'idle') {
+        timeLeft = val * 60;
+        updateTimerUI();
+      }
+    });
+    document.getElementById('break-mins-input').addEventListener('change', (e) => {
+      const val = Math.min(30, Math.max(1, parseInt(e.target.value, 10) || 5));
+      state.breakMins = val;
+      e.target.value = val;
+      saveState();
+      if (phase === 'break' && status === 'idle') {
+        timeLeft = val * 60;
+        updateTimerUI();
+      }
+    });
+    document.getElementById('auto-break-toggle').addEventListener('change', (e) => {
+      playSfx('click');
+      state.autoBreak = e.target.checked;
+      saveState();
+    });
+
+    // Data Export
+    document.getElementById('export-data-btn').addEventListener('click', () => {
+      playSfx('click');
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+      const downloadAnchorNode = document.createElement('a');
+      downloadAnchorNode.setAttribute("href", dataStr);
+      downloadAnchorNode.setAttribute("download", "snoozecat-backup.json");
+      document.body.appendChild(downloadAnchorNode); 
+      downloadAnchorNode.click();
+      downloadAnchorNode.remove();
+      showToast('Backup downloaded safely.');
+    });
+
+    // Data Import
+    const importBtn = document.getElementById('import-data-btn');
+    const importInput = document.getElementById('import-file-input');
+    importBtn.addEventListener('click', () => {
+      playSfx('click');
+      importInput.click();
+    });
+    importInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const importedState = JSON.parse(ev.target.result);
+          if (importedState && typeof importedState === 'object' && importedState.stats !== undefined) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(importedState));
+            state = loadState();
+            init();
+            showToast('Backup imported successfully!');
+          } else {
+            showToast('Invalid backup file.');
+          }
+        } catch (err) {
+          showToast('Failed to read file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Factory Reset
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('open-reset-modal-btn').addEventListener('click', () => {
+      playSfx('click');
+      resetModal.classList.add('active');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      playSfx('click');
+      resetModal.classList.remove('active');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      resetModal.classList.remove('active');
+      applyAppearance();
+      updateTreatUI();
+      updateModeUI();
+      resetTimer('focus');
+      renderTasks();
+      renderStats();
+      renderShop();
+      renderSettings();
+      showToast('All data has been reset.');
+    });
+
+    /* ==========================================================================
+       FLOATING DRAGGABLE MUSIC PLAYER
+       ========================================================================== */
+    const vinylDisc = document.getElementById('vinyl-disc');
+    const vinylCover = document.getElementById('vinyl-cover');
+    const playerTitle = document.getElementById('player-title');
+    const progressFill = document.getElementById('player-progress-fill');
+    const playSvg = document.getElementById('play-svg');
+    const pauseSvg = document.getElementById('pause-svg');
+
+    function getUnlockedTracks() {
+      const list = TRACKS.filter(t => state.unlockedTracks.includes(t.id));
+      return list.length ? list : [TRACKS[0]];
+    }
+
+    function updateMusicUI() {
+      const list = getUnlockedTracks();
+      if (currentTrackIdx >= list.length) currentTrackIdx = 0;
+      const tr = list[currentTrackIdx];
+      playerTitle.textContent = tr.title;
+      vinylCover.onerror = () => { vinylCover.onerror = null; vinylCover.src = makeCoverFallback(tr.color); };
+      vinylCover.src = tr.cover;
+      vinylDisc.classList.toggle('spinning', musicPlaying);
+      playSvg.style.display = musicPlaying ? 'none' : 'block';
+      pauseSvg.style.display = musicPlaying ? 'block' : 'none';
+    }
+
+    function loadTrack(index, autoplay = false) {
+      const list = getUnlockedTracks();
+      currentTrackIdx = ((index % list.length) + list.length) % list.length;
+      musicAudio.src = list[currentTrackIdx].src;
+      musicAudio.volume = state.musicVol;
+      progressFill.style.width = '0%';
+      if (autoplay) {
+        stopPreview();
+        musicPlaying = true;
+        musicAudio.play().catch(() => {
+          musicPlaying = false;
+          updateMusicUI();
+        });
+      }
+      updateMusicUI();
+    }
+
+    document.getElementById('play-pause-btn').addEventListener('click', () => {
+      playSfx('click');
+      if (musicPlaying) {
+        musicAudio.pause();
+        musicPlaying = false;
+      } else {
+        stopPreview();
+        if (!musicAudio.src) loadTrack(currentTrackIdx, false);
+        musicAudio.volume = state.musicVol;
+        musicPlaying = true;
+        musicAudio.play().catch(() => {});
+      }
+      updateMusicUI();
+    });
+    document.getElementById('next-track-btn').addEventListener('click', () => {
+      playSfx('click');
+      loadTrack(currentTrackIdx + 1, musicPlaying);
+    });
+    document.getElementById('prev-track-btn').addEventListener('click', () => {
+      playSfx('click');
+      loadTrack(currentTrackIdx - 1, musicPlaying);
+    });
+    musicAudio.addEventListener('ended', () => loadTrack(currentTrackIdx + 1, true));
+    musicAudio.addEventListener('timeupdate', () => {
+      if (musicAudio.duration) {
+        progressFill.style.width = `${(musicAudio.currentTime / musicAudio.duration) * 100}%`;
+      }
+    });
+    document.getElementById('player-progress-wrap').addEventListener('click', (e) => {
+      if (!musicAudio.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      musicAudio.currentTime = pct * musicAudio.duration;
+    });
+
+    const playerEl = document.getElementById('music-player');
+    const collapseIcon = document.getElementById('collapse-icon');
+    document.getElementById('collapse-player-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      playSfx('click');
+      const collapsed = playerEl.classList.toggle('collapsed');
+      collapseIcon.innerHTML = collapsed
+        ? '<line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>'
+        : '<line x1="5" y1="12" x2="19" y2="12"></line>';
+    });
+
+    // Smooth Viewport-Clamped Dragging (Mouse + Pointer/Touch)
+    const dragHandle = document.getElementById('player-drag-handle');
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function startDrag(x, y) {
+      dragging = true;
+      const rect = playerEl.getBoundingClientRect();
+      offsetX = x - rect.left;
+      offsetY = y - rect.top;
+      playerEl.style.right = 'auto';
+      playerEl.style.left = `${rect.left}px`;
+      playerEl.style.top = `${rect.top}px`;
+    }
+    function moveDrag(x, y) {
+      if (!dragging) return;
+      const maxX = Math.max(8, window.innerWidth - playerEl.offsetWidth - 8);
+      const maxY = Math.max(8, window.innerHeight - playerEl.offsetHeight - 8);
+      playerEl.style.left = `${Math.min(Math.max(8, x - offsetX), maxX)}px`;
+      playerEl.style.top = `${Math.min(Math.max(8, y - offsetY), maxY)}px`;
+    }
+    function endDrag() { dragging = false; }
+
+    dragHandle.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      startDrag(e.clientX, e.clientY);
+    });
+    document.addEventListener('pointermove', (e) => moveDrag(e.clientX, e.clientY));
+    document.addEventListener('pointerup', endDrag);
+
+    /* ==========================================================================
+       INITIALIZE
+       ========================================================================== */
+    function init() {
+      applyAppearance();
+      updateTreatUI();
+      updateModeUI();
+      setCatFrame(false, 1);
+      updateTimerUI();
+      renderTasks();
+      loadTrack(0, false);
+      updateRain();
+      renderSettings();
+      renderStats();
+      renderShop();
+    }
+
+    init();
+  </script>
+</body>
+</html>

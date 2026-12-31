@@ -1,0 +1,52 @@
+body {
+  background-color: #fce4ec;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  font-family: sans-serif;
+}
+
+.container {
+  text-align: center;
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+#tutorial {
+  color: #666;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.cat {
+  width: 150px;
+  height: auto;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+
+#timer {
+  font-size: 48px;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+button {
+  background-color: #ff8a80;
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  font-size: 20px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
